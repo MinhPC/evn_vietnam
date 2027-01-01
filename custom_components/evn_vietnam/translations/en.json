@@ -31,11 +31,11 @@
                     "customer_id": "Customer ID",
                     "monthly_start": "Billing Start Date"
                 },
-                "description": "Fulfill your EVN informations for the following ID:\n\n- Customer ID: **{customer_id}**\n- EVN Branch: **{evn_name}**\n\n`Note: Date Start is the date your monthly electric bill starts`"
+                "description": "Fulfill your EVN informations for the following ID:\n\n- Customer ID: **{customer_id}**\n- EVN Branch: **{evn_name}**\n\n`Note: Date Start is the date your monthly electric bill starts`\n\n**Central Vietnam (PC, PP, PQ):** use the phone number and password of the **EVN CSKH** app (cskh.evn.com.vn), not your cskh.cpc.vn account."
             },
             "reauth_confirm": {
                 "title": "Re-authenticate EVN",
-                "description": "The EVN login for customer **{customer_id}** is no longer valid. Please enter your credentials again.",
+                "description": "The EVN login for customer **{customer_id}** is no longer valid. Please enter your credentials again.\n\n**Central Vietnam (PC, PP, PQ):** use the phone number and password of the **EVN CSKH** app (cskh.evn.com.vn), not your cskh.cpc.vn account.",
                 "data": {
                     "username": "Username",
                     "password": "Password"

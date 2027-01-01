@@ -113,9 +113,9 @@ VIETNAM_EVN_AREA = [
     Area(
         name=EVN_NAME.CPC,
         location="Khu vực miền Trung",
-        evn_login_url="https://cskh-api.cpc.vn/connect/token",
-        evn_data_url="https://cskh-api.cpc.vn/api/cskh/power-consumption-alerts/by-customer-code/",
-        evn_payment_url="https://appcskh.cpc.vn:4433/api/v4/customer/home/",
+        # Cổng chung cả nước, máy chủ miền được tra lúc chạy (cskh.py)
+        evn_login_url="https://cskh.evn.com.vn/cskh/v1",
+        evn_loadshedding_url="https://cskh-api.cpc.vn/api/evn/tracuu/ngungcapdien",
         date_needed=False,
         pattern=["PQ", "PC", "PP"],
     ),

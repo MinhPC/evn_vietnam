@@ -37,7 +37,7 @@ Custom integration giúp theo dõi **điện năng tiêu thụ**, **chỉ số c
 - 💰 Ước tính **tiền điện** theo ngày và theo tháng dựa trên biểu giá bậc thang sinh hoạt.
 - 🔢 Đọc **chỉ số công tơ** đầu kỳ và chỉ số tạm chốt mới nhất.
 - 🧾 Kiểm tra **tình trạng hóa đơn** và **số tiền còn nợ** (nếu có).
-- ⚡ Xem **lịch cắt điện** (hiện hỗ trợ khu vực miền Nam – EVNSPC).
+- ⚡ Xem **lịch cắt điện** (hiện hỗ trợ miền Nam – EVNSPC và miền Trung – EVNCPC).
 - 🏢 Hỗ trợ **nhiều mã khách hàng** cùng lúc trên một máy chủ Home Assistant.
 - 🖱️ Cài đặt và cấu hình hoàn toàn qua **giao diện UI** (config flow), không cần chỉnh sửa YAML.
 - 🌏 **Tự động nhận diện** tổng công ty EVN từ mã khách hàng.
@@ -49,7 +49,7 @@ Custom integration giúp theo dõi **điện năng tiêu thụ**, **chỉ số c
 | **EVNHANOI** | Thủ đô Hà Nội | `PD` | ✅ | |
 | **EVNHCMC** | TP. Hồ Chí Minh | `PE` | ✅ | |
 | **EVNNPC** | Miền Bắc | `PA` `PH` `PM` `PN` | ✅ | |
-| **EVNCPC** | Miền Trung | `PQ` `PC` `PP` | ❌ | Tự xác định kỳ theo dữ liệu EVN |
+| **EVNCPC** | Miền Trung | `PQ` `PC` `PP` | ❌ | Dùng tài khoản **EVN CSKH**; sản lượng tính theo tháng dương lịch; có sensor lịch cắt điện |
 | **EVNSPC** | Miền Nam | `PB` `PK` | ✅ | Có thêm sensor lịch cắt điện |
 
 ## Yêu cầu
@@ -60,6 +60,8 @@ Custom integration giúp theo dõi **điện năng tiêu thụ**, **chỉ số c
    - Tên đăng nhập (thường là mã khách hàng hoặc số điện thoại)
    - Mật khẩu
 4. **Mã khách hàng** hợp lệ: dài **11–13 ký tự**, bắt đầu bằng chữ **`P`** (ví dụ: `PE06000012345`).
+
+> **Miền Trung (EVNCPC):** từ bản 1.2.0, đăng nhập bằng số điện thoại và mật khẩu của app **EVN CSKH** ([cskh.evn.com.vn](https://cskh.evn.com.vn)), không phải tài khoản `cskh.cpc.vn`. Người đang dùng bản cũ sẽ được Home Assistant yêu cầu đăng nhập lại. "Chỉ số đầu kì" và "Sản lượng tháng" tính theo tháng dương lịch. Luồng API tham khảo từ [cskh_evn_info](https://github.com/tongtbgl/cskh_evn_info) (MIT, © 2026 tongtb).
 
 > Nếu chưa có tài khoản đăng nhập, hãy liên hệ Trung tâm Chăm sóc Khách hàng (TTCSKH) của tổng công ty điện lực tại khu vực của bạn để được cấp.
 

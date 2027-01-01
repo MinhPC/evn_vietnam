@@ -1,11 +1,14 @@
 from __future__ import annotations
 
+from dataclasses import asdict
+
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 
 from . import evn_core
-from .const import DATA_DEVICE, DOMAIN
+from .const import CONF_AREA, DATA_DEVICE, DOMAIN
 from .sensor import EVNDevice
+from .types import VIETNAM_EVN_AREA
 
 PLATFORMS = ["sensor", "binary_sensor", "button"]
 
@@ -14,6 +17,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Establish connection with EVN Cloud."""
     entry_config = hass.data.setdefault(DOMAIN, {}).setdefault(entry.entry_id, {})
     entry_config.update(entry.data)
+
+    # Entry lưu bản chụp khu vực lúc cài -> lấy định nghĩa mới nhất theo tên
+    # để entry cũ cũng có tính năng mới (vd lịch cắt điện miền Trung).
+    name = (entry_config.get(CONF_AREA) or {}).get("name")
+    for area in VIETNAM_EVN_AREA:
+        if area.name == name:
+            entry_config[CONF_AREA] = asdict(area)
 
     # Tạo device + coordinator một lần, dùng chung cho mọi platform.
     evn_device = EVNDevice(entry_config, evn_core.EVNAPI(hass, True))

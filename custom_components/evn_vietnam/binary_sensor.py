@@ -18,6 +18,7 @@ from .const import (
     DATA_DEVICE,
     DOMAIN,
     ID_OUTAGE_ACTIVE,
+    ID_OUTAGE_COUNT,
     ID_OUTAGE_SOON,
     ID_OUTAGE_WINDOWS,
     OUTAGE_SOON_WINDOW_HOURS,
@@ -77,7 +78,11 @@ class EVNOutageBinarySensor(CoordinatorEntity, BinarySensorEntity):
 
     @property
     def available(self) -> bool:
-        return self._device.data.get("status") == CONF_SUCCESS
+        count = self._device.data.get(ID_OUTAGE_COUNT) or {}
+        return (
+            self._device.data.get("status") == CONF_SUCCESS
+            and count.get("value") is not None
+        )
 
     @property
     def is_on(self) -> bool:

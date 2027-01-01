@@ -56,6 +56,7 @@ from .const import (
     VIETNAM_ECOST_STAGES,
     VIETNAM_ECOST_VAT,
 )
+from .cskh import CSKHClient
 from .types import EVN_NAME, VIETNAM_EVN_AREA, Area
 
 _LOGGER = logging.getLogger(__name__)
@@ -121,10 +122,6 @@ def _num(value) -> float:
     return float(str(value).replace(",", ""))
 
 
-def _vn_num(value: str) -> float:
-    """Chuyển số kiểu Việt Nam '1.234,5' thành float."""
-    return float(value.replace(".", "").replace(",", "."))
-
 class EVNAPI:
     def __init__(self, hass: HomeAssistant, is_new_session=False):
         """Construct EVNAPI wrapper."""
@@ -135,6 +132,7 @@ class EVNAPI:
             else async_get_clientsession(hass)
         )
         self._evn_area = {}
+        self._cskh = CSKHClient(self._session)
 
     async def login(self, evn_area, username, password, customer_id) -> str:
         """Try login into EVN corresponding with different EVN areas"""
@@ -334,43 +332,8 @@ class EVNAPI:
         return CONF_SUCCESS
 
     async def login_evncpc(self, username, password) -> str:
-        """Create EVN login session corresponding with EVNCPC Endpoint"""
-
-        payload = {
-            "username": username,
-            "password": password,
-            "scope": "CSKH",
-            "grant_type": "password",
-        }
-
-        basic_auth = "CSKH_Swagger:1q2w3e*"
-        auth_header = base64.b64encode(basic_auth.encode()).decode()
-
-        headers = {
-            "Authorization": f"Basic {auth_header}",
-            "User-Agent": UA_BROWSER,
-            "Accept": "application/json",
-            "Accept-Encoding": "gzip, deflate, br",
-            "Connection": "keep-alive",
-        }
-
-        resp = await self._session.post(
-            url=self._evn_area.get("evn_login_url"), data=payload, headers=headers
-        )
-
-        status, resp_json = await json_processing(resp)
-        if status != CONF_SUCCESS:
-            return status
-
-        if ("error" in resp_json) and (resp_json["error"] == "invalid_grant"):
-            return CONF_ERR_INVALID_AUTH
-
-        elif "access_token" in resp_json:
-            self._evn_area["access_token"] = resp_json["access_token"]
-            return CONF_SUCCESS
-
-        _LOGGER.error("Error while logging in EVN Endpoints: %s", resp_json)
-        return CONF_ERR_UNKNOWN
+        """EVNCPC đăng nhập qua cổng EVN CSKH dùng chung (xem cskh.py)."""
+        return await self._cskh.login(username, password)
 
     async def login_evnspc(self, username, password, customer_id) -> str:
         """Create EVN login session corresponding with EVNSPC Endpoint"""
@@ -737,86 +700,8 @@ class EVNAPI:
         return fetched_data
 
     async def request_update_evncpc(self, customer_id):
-        """Request new update from EVNCPC Server"""
-
-        headers = {
-            "Authorization": f"Bearer {self._evn_area.get('access_token')}",
-            "User-Agent": UA_BROWSER,
-            "Accept": "application/json",
-            "Accept-Encoding": "gzip, deflate, br",
-            "Connection": "keep-alive",
-        }
-
-        resp = await self._session.get(
-            url=f"{self._evn_area.get('evn_data_url')}{customer_id}",
-            headers=headers,
-        )
-
-        status, resp_json = await json_processing(resp)
-
-        if status != CONF_SUCCESS:
-            return resp_json
-
-        consumption = resp_json["electricConsumption"]
-        fetched_data = {
-            "status": CONF_SUCCESS,
-            ID_ECON_DAILY_NEW: round(float(consumption["electricConsumptionToday"]), 2),
-            ID_ECON_DAILY_OLD: round(
-                float(consumption["electricConsumptionYesterday"]), 2
-            ),
-            ID_ECON_MONTHLY_NEW: round(
-                float(consumption["electricConsumptionThisMonth"]), 2
-            ),
-        }
-
-        resp = await self._session.get(
-            url=f"{self._evn_area.get('evn_payment_url')}{customer_id}",
-            headers=headers,
-        )
-
-        status, resp_json = await json_processing(resp)
-
-        if status != CONF_SUCCESS:
-            return resp_json
-
-        m_payment_status = 0
-        payment_status = CONF_ERR_UNKNOWN
-
-        info = resp_json["response"]
-
-        if resp_json["status"] == 0 and "tinhTrangThanhToan" in info:
-            if info["tinhTrangThanhToan"] == "Đã thanh toán":
-                payment_status = STATUS_N_PAYMENT_NEEDED
-            else:
-                payment_status = STATUS_PAYMENT_NEEDED
-                if "tienHoaDon" in info:
-                    m_payment_status = int(
-                        info["tienHoaDon"].replace(".", "").replace("đ", "")
-                    )
-
-        current_einfo = info.get("dienNangHienTai")
-
-        try:
-            to_date = datetime.strptime(
-                current_einfo.get("thoiDiem"), "%Hh%M - %d/%m/%Y"
-            ).date()
-        except Exception:
-            to_date = datetime.now().date()
-
-        fetched_data.update(
-            {
-                ID_PAYMENT_NEEDED: payment_status,
-                ID_M_PAYMENT_NEEDED: m_payment_status,
-                # API chỉ trả hóa đơn gần nhất
-                ID_UNPAID_COUNT: _count_from_status(payment_status),
-                ID_ECON_TOTAL_NEW: round(_vn_num(current_einfo.get("chiSo")), 2),
-                ID_ECON_TOTAL_OLD: round(_vn_num(info.get("chiSoCuoiKy")), 2),
-                "to_date": to_date,
-                "previous_date": to_date - timedelta(days=1),
-            }
-        )
-
-        return fetched_data
+        """Request new update from EVN CSKH (dữ liệu miền Trung)"""
+        return await self._cskh.fetch(customer_id)
 
     async def request_update_evnspc(
         self, customer_id, from_date, to_date, last_index="001"
@@ -1048,7 +933,9 @@ def formatted_result(raw_data: dict) -> dict:
     }
 
     loadshedding = raw_data.get(ID_LOADSHEDDING)
-    if loadshedding is None:
+    if loadshedding is False:  # không lấy được -> sensor "Không khả dụng"
+        formatted_content = None
+    elif loadshedding is None:
         formatted_content = "Không hỗ trợ"
     else:
         formatted_content = format_loadshedding(loadshedding)
@@ -1066,7 +953,7 @@ def formatted_result(raw_data: dict) -> dict:
         if w[1] > now_vn
     )
     res[ID_OUTAGE_WINDOWS] = windows
-    res[ID_OUTAGE_COUNT] = {"value": len(windows)}
+    res[ID_OUTAGE_COUNT] = {"value": None if loadshedding is False else len(windows)}
     if windows:
         start, end = windows[0]
         res[ID_OUTAGE_START] = {"value": start}

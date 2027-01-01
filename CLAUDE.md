@@ -35,7 +35,7 @@ Home Assistant **custom integration** (`domain: evn_vietnam`) đọc dữ liệu
 
 Mỗi tổng công ty có endpoint, header, payload và cấu trúc JSON **khác nhau**. Khi sửa một area, KHÔNG giả định các area khác giống nhau. Đặc thù đã biết:
 
-- **EVNCPC**: `date_needed=False` — không cần ngày chốt kỳ; dùng endpoint riêng trả sẵn today/yesterday/this-month.
+- **EVNCPC**: `date_needed=False`; đi qua cổng chung `cskh.evn.com.vn` (client riêng ở `cskh.py`, token riêng cho từng mã KH, máy chủ miền tra từ `allconfig`). Lấy 35 ngày gần nhất (đã thử được 45); sản lượng tháng và chỉ số đầu kì tính theo tháng dương lịch.
 - **EVNSPC**: có `evn_loadshedding_url` (lịch cắt điện); login cần `customer_id` làm `strDeviceID`; dùng `fetch_with_retries()`.
 - **EVNHANOI/HCMC/NPC/CPC**: cơ chế token/session khác nhau (Bearer token, cookie `evn_session`, Basic auth...).
 - **EVNHANOI**: có retry `last_index` "001" → "1" khi mã điểm đo lỗi 400.
@@ -52,7 +52,7 @@ Mỗi tổng công ty có endpoint, header, payload và cấu trúc JSON **khác
 - **Status codes** là string trong `const.py` (`CONF_SUCCESS = "success"`, `CONF_ERR_*`), không phải enum. Hàm trả `(status, data)` hoặc dict có key `"status"`.
 - **Tiền điện** tính thủ công trong `calc_ecost()` theo biểu giá bậc thang `VIETNAM_ECOST_STAGES` + `VIETNAM_ECOST_VAT` (const.py). Cập nhật giá = sửa 2 hằng này.
 - **Dynamic name/icon**: sensor có `dynamic_name=True` đổi tên hiển thị theo `info` (hôm nay/hôm qua/ngày dd/mm); `dynamic_icon=True` đổi icon theo trạng thái.
-- **Đổi version**: sửa ĐỒNG THỜI `manifest.json` (`"version"`) và `const.py` (`CONF_DEVICE_SW_VERSION`). Hiện tại: **1.0.2**.
+- **Đổi version**: sửa ĐỒNG THỜI `manifest.json` (`"version"`) và `const.py` (`CONF_DEVICE_SW_VERSION`). Hiện tại: **1.2.0**.
 - Text hiển thị chủ yếu bằng **tiếng Việt** — giữ nguyên phong cách khi thêm string; đồng bộ cả `translations/en.json` và `vi.json`.
 
 ## Kiểm tra trước khi commit

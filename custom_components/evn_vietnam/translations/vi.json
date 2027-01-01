@@ -31,11 +31,11 @@
                     "customer_id": "Mã khách hàng",
                     "monthly_start": "Ngày bắt đầu hóa đơn"
                 },
-                "description": "Xin hãy điền thông tin tương ứng với:\n\n- Mã khách hàng: **{customer_id}**\n- Chi nhánh: **{evn_name}**\n\n`Lưu ý: Ngày bắt đầu hóa đơn được ghi trong hóa đơn tiền điện của bạn`"
+                "description": "Xin hãy điền thông tin tương ứng với:\n\n- Mã khách hàng: **{customer_id}**\n- Chi nhánh: **{evn_name}**\n\n`Lưu ý: Ngày bắt đầu hóa đơn được ghi trong hóa đơn tiền điện của bạn`\n\n**Miền Trung (PC, PP, PQ):** dùng số điện thoại và mật khẩu của app **EVN CSKH** (cskh.evn.com.vn), không phải tài khoản cskh.cpc.vn."
             },
             "reauth_confirm": {
                 "title": "Đăng nhập lại EVN",
-                "description": "Phiên đăng nhập của mã khách hàng **{customer_id}** đã hết hiệu lực. Hãy nhập lại tài khoản và mật khẩu.",
+                "description": "Phiên đăng nhập của mã khách hàng **{customer_id}** đã hết hiệu lực. Hãy nhập lại tài khoản và mật khẩu.\n\n**Miền Trung (PC, PP, PQ):** dùng số điện thoại và mật khẩu của app **EVN CSKH** (cskh.evn.com.vn), không phải tài khoản cskh.cpc.vn.",
                 "data": {
                     "username": "Tài khoản",
                     "password": "Mật khẩu"
